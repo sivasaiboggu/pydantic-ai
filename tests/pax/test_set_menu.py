@@ -302,6 +302,26 @@ def test_space_hint_requires_multiple_choices(
     assert ('Space cycle' in capsys.readouterr().out) is cycling
 
 
+@pytest.mark.parametrize('searchable', [True, False])
+@pytest.mark.parametrize(('key', 'cycling'), [('display.thinking', True), ('run.request_limit', False)])
+def test_list_footer_says_esc_keeps_saved_changes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    searchable: bool,
+    key: str,
+    cycling: bool,
+) -> None:
+    """Esc only leaves the list, so the footer must say the changes are already saved."""
+    context, _ = make_context(tmp_path)
+    fields = FieldMenu(SettingsSource(context, keys=[key]), searchable=searchable)
+    monkeypatch.setattr(field_menu, 'menu_key', lambda: 'escape')
+    fields.build().run()
+    output = capsys.readouterr().out
+    assert ('Space cycle' in output) is cycling
+    assert 'Esc close (changes are saved)' in output
+
+
 def test_choice_free_search_keeps_type_to_filter_and_literal_space(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
